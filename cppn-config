@@ -1,17 +1,17 @@
 [NEAT]
 fitness_criterion     = max
 fitness_threshold     = 80
-pop_size              = 150
+pop_size              = 100
 reset_on_extinction   = False
-no_fitness_termination = True
+no_fitness_termination = False
 
 [DefaultGenome]
 # Network structure
-num_inputs              = 2
-num_outputs             = 1
+num_inputs              = 1
+num_outputs             = 5
 num_hidden              = 0
 feed_forward            = True
-initial_connection      = full_direct
+initial_connection      = unconnected
 
 # Activation function
 activation_default      = sin
@@ -76,7 +76,7 @@ single_structural_mutation = false
 structural_mutation_surer  = default
 
 [DefaultSpeciesSet]
-compatibility_threshold = 3.0
+compatibility_threshold = 2.0
 
 [DefaultStagnation]
 species_fitness_func = max
