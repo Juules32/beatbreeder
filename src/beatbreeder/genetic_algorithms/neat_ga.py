@@ -19,7 +19,7 @@ class NEAT(GA):
             config_path
         )
         self.population: Population = neat.Population(self.config)
-        self.pre_evolve(1000)
+        # self.pre_evolve(1000)
         #self.population: Population = evolve(self.config, simple_beat_fitness, 1000)
         #for _, genome in list(self.population.population.items()):
         #    print(f"{genome.fitness} \n")
