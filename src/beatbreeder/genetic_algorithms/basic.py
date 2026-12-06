@@ -1,7 +1,8 @@
+import pickle
 import random
 from typing import override
 
-from ..evolution_types import FlatGroove, Groove
+from ..evolution_types import Algorithm, FlatGroove, Groove
 from ..util import get_random_velocity, straight_floats_to_nested_groove
 from .genetic_algorithm import GA
 
@@ -20,10 +21,16 @@ CROSSOVER_BALANCE = 0.5
 CROSSOVER_TYPE = "TRACK"  # Either "TRACK" or "CELL"
 ### No more settings
 
-
 class BasicGA(GA):
-    def __init__(self):
-        self.population: list[FlatGroove] = []
+    algorithm = Algorithm.BASIC
+
+    def __init__(self, seed: bytes | None = None):
+        if seed is not None:
+            individual: FlatGroove = pickle.loads(seed)
+            self.population: list[FlatGroove] = [individual] + [mutate(individual, MUTATION_RATE) for _ in range(POPULATION_SIZE - 1)]
+            return
+
+        self.population = []
         for _ in range(POPULATION_SIZE):
             individual: FlatGroove = []
             for _ in range(TRACK_COUNT):
@@ -66,6 +73,10 @@ class BasicGA(GA):
 
         return formatted_output
 
+    @override
+    def genome(self, id: int) -> bytes:
+        return pickle.dumps(self.population[id])
+
 
 
 
@@ -95,7 +106,7 @@ def crossover(individual1: FlatGroove, individual2: FlatGroove, crossover_type: 
         case "CELL":
             return crossover_using_cells(individual1, individual2, crossover_balance)
         case _:
-            raise Exception(crossover_type + " is not a valid CROSSOVER_TYPE")
+            raise Exception(crossover_type + " is not a valid CROSSOVER_TYPE")  # noqa: TRY002
 
 
 def crossover_using_tracks(i1: FlatGroove, i2: FlatGroove, crossover_balance: float) -> FlatGroove:

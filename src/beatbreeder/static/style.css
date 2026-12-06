@@ -9,6 +9,10 @@ body {
     gap: 12px;
 }
 
+#title {
+    font-style: italic;
+}
+
 .legend-color {
     display: inline-block;
     width: 10px;
@@ -16,12 +20,17 @@ body {
     margin-right: 4px;
 }
 
-#grid {
+#grid, #gallery {
     display: flex;
     flex-wrap:wrap;
     gap: 8px;
     margin-top: 12px;
     max-width: 1600px;
+}
+
+#gallery-text {
+    color: grey;
+    font-style: italic;
 }
 
 .solution {
@@ -52,4 +61,8 @@ body {
     display: block;
     width: 100%;
     image-rendering: pixelated;
+}
+
+.solution button {
+    margin-top: 4px;
 }

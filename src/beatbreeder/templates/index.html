@@ -3,16 +3,18 @@
     <head>
         <meta charset="utf-8" />
         <title>Beatbreeder</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥁</text></svg>">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
         <link rel="stylesheet" href="static/style.css">
     </head>
     <body>
-        <p>Left click to start/pause tracks. Right click to select as parent.</p>
-        <button id="reset">Reset</button>
+        <h1 id="title">Beat Breeder</h1>
+        <p>Left click to start/pause tracks. Right click to select as parent. Save the rhythms you like so others can develop them further!</p>
+        <button id="reset">Home</button>
         <select id="algorithm-selector">
           <option value="random">Random</option>
           <option value="basic">Basic</option>
-          <option value="tree">Tree UwU</option>
+          <option value="tree">Tree</option>
           <option value="neat">NEAT</option>
           <option value="neat nested">NEAT Nested</option>
         </select>
@@ -20,9 +22,14 @@
         <span id="selected-count"></span>
         <div id="legend"></div>
         <div id="grid"></div>
+        <div id="gallery-view">
+            <h3>Rhythm Gallery</h3>
+            <p id="gallery-text">Others' rhythms of the selected algorithm type will show up here...</p>
+            <div id="gallery"></div>
+        </div>
 
         <template id="solution-template">
-            <div class="solution"><canvas width="320" height="100"></canvas></div>
+            <div class="solution"><canvas width="320" height="100"></canvas><button></button></div>
         </template>
 
         <script src="static/main.js"></script>
