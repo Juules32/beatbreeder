@@ -134,7 +134,6 @@ async function showGallery() {
     if (playing && gallery.contains(playing.element)) {
         stop();
     }
-    console.log(solutions);
     galleryText.style.display = solutions.length > 0 ? 'none' : 'block';
     gallery.replaceChildren(...solutions.map(solution =>
         createTile(solution, "Branch", ({ solution }) => branch(solution.id)).element
@@ -220,7 +219,7 @@ function draw({ solution, canvas }, playhead) {
             ctx.fillStyle = "#000000";
             ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
             if (velocity > 0) {
-                ctx.globalAlpha = velocity;
+                ctx.globalAlpha = 0.2 + velocity * 0.8; // Map velocity (0, 1] to (0.3, 1] so quiet hits stay visible
                 ctx.fillStyle = COLORS[y];
                 ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
             }
