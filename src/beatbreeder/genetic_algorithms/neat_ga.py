@@ -63,16 +63,16 @@ class NEAT(GA):
                     groove[i].append([max(0.0, hits[i])])  # pyright: ignore[reportArgumentType]
             population.append((id, groove))
 
-
-        node_names = {
-            -1: "Time",
-            0: "Kick",
-            1: "Snare",
-            2: "HiHat",
-            3: "OpenHat",
-            4: "Percussion"
-        }
-        visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
+        # Create visualization to file
+        # node_names = {
+        #     -1: "Time",
+        #     0: "Hi-hat",
+        #     1: "Snare",
+        #     2: "Tom high",
+        #     3: "Tom low",
+        #     4: "Kick"
+        # }
+        # visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
         return population
 
 def square(x: float) -> float:
