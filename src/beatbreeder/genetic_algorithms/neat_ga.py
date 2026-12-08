@@ -1,11 +1,11 @@
 from typing import override
 
-from beatbreeder.genetic_algorithms.neat_preevolve import evolve, simple_beat_fitness
 import neat
+import numpy as np
 from neat.config import Config
 from neat.population import Population
 
-from ..evolution_types import POPULATION_SIZE, STEPS, TRACKS, Groove, Subdivision
+from ..evolution_types import POPULATION_SIZE, STEPS, Groove
 from .genetic_algorithm import GA
 
 
@@ -18,12 +18,9 @@ class NEAT(GA):
             neat.DefaultStagnation,
             config_path
         )
+        self.config.genome_config.add_activation("square", square)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
+        self.config.genome_config.add_activation("triangle", triangle) # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
         self.population: Population = neat.Population(self.config)
-        # self.pre_evolve(1000)
-        #self.population: Population = evolve(self.config, simple_beat_fitness, 1000)
-        #for _, genome in list(self.population.population.items()):
-        #    print(f"{genome.fitness} \n")
-
 
     @override
     def evolve(self, parents: list[int]) -> None:
@@ -51,25 +48,6 @@ class NEAT(GA):
 
         self.population.generation += 1
 
-    def pre_evolve(self, generations: int):
-        for _ in range(generations):
-            self.population = simple_beat_fitness(self.population, self.config)
-
-            self.population.population = self.population.reproduction.reproduce(
-                self.config,
-                self.population.species,
-                150,
-                self.population.generation
-            )
-
-            self.population.species.speciate(
-                self.config,
-                self.population.population,
-                self.population.generation
-            )
-
-            self.population.generation += 1
-
     @override
     def grooves(self) -> list[tuple[int, Groove]]:
         population: list[tuple[int, Groove]] = []
@@ -77,16 +55,16 @@ class NEAT(GA):
             network = neat.nn.FeedForwardNetwork.create(genome=genome, config=self.config)
 
             groove: Groove = [[] for _ in range(5)]
-            #for instrument in range(TRACKS):
-            #    track: Subdivision = []
-            #    for step in range(STEPS):
-            #        hihat, snare, midtom, lowtom, kick = network.activate((instrument, step))
-            #        velocity: list[float] = [value] if value > 0.0 else [0.0]
-            #        track.append(velocity)
-            #    groove.append(track)
             for step in range(STEPS):
-                hits: list[float] = network.activate([step])
+                normalized_step = 1/16 * step
+                hits: list[float] = network.activate([normalized_step])
                 for i in range(5):
                     groove[i].append([max(0.0, hits[i])])  # pyright: ignore[reportArgumentType]
             population.append((id, groove))
         return population
+
+def square(x):
+    return 1.0 if np.sin(x) >= 0 else -1.0
+
+def triangle(x):
+    return (2.0 / np.pi) * np.arcsin(np.sin(x))
