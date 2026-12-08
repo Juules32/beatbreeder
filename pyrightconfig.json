@@ -1,4 +1,13 @@
 {
   "stubPath": "./typings",
-  "verboseOutput": true
+  "verboseOutput": true,
+  "reportAny": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportMissingSuperCall": "none",
+  "reportUnannotatedClassAttribute": "none",
+  "reportUnknownMemberType": "none",
+  "reportUnknownVariableType": "none",
+  "reportUnknownArgumentType": "none",
+  "reportRedeclaration": "none",
+  "reportExplicitAny": "none"
 }

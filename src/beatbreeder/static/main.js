@@ -4,6 +4,9 @@ const evolveButton = /** @type {HTMLButtonElement} */ (document.getElementById("
 const selectedCount = document.getElementById("selected-count");
 const legend = document.getElementById("legend");
 const grid = document.getElementById("grid");
+const galleryView = document.getElementById("gallery-view");
+const gallery = document.getElementById("gallery");
+const galleryText = document.getElementById("gallery-text");
 const solutionTemplate = /** @type {HTMLTemplateElement} */ (document.getElementById("solution-template"));
 
 const NAMES = ["Hi-hat", "Snare", "Mid Tom", "Low Tom", "Kick"];
@@ -84,20 +87,62 @@ function walk(subdivision, start, length, visit) {
 /**
  * @param {string} algorithm
  * @param {number[]} pids
+ * @param {number | null} seed
  * @returns {Promise<Solution[]>}
  */
-async function generate(algorithm, pids) {
+async function generate(algorithm, pids, seed = null) {
     const response = await fetch("/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ algorithm, gid, pids }),
+        body: JSON.stringify({ algorithm, gid, pids, seed }),
     });
     if (!response.ok) {
         throw new Error(`Generating failed: ${JSON.stringify(await response.json())}`);
     }
     const data = await response.json();
     gid = data.gid;
+    select.value = data.algorithm;
     return data.grooves.map(([id, groove]) => ({ id, groove }));
+}
+
+/**
+ * @param {Tile} tile
+ * @param {HTMLButtonElement} button
+ */
+async function save({ solution }, button) {
+    button.disabled = true;
+    const response = await fetch("/solutions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gid, id: solution.id }),
+    });
+    if (!response.ok) {
+        button.disabled = false;
+        throw new Error(`Saving failed: ${JSON.stringify(await response.json())}`);
+    }
+    button.textContent = "Saved";
+}
+
+// Shows the saved solutions of the selected algorithm
+async function showGallery() {
+    const response = await fetch(`/solutions?algorithm=${encodeURIComponent(select.value)}`);
+    if (!response.ok) {
+        throw new Error(`Loading saved solutions failed: ${JSON.stringify(await response.json())}`);
+    }
+    /** @type {Solution[]} */
+    const solutions = await response.json();
+    if (playing && gallery.contains(playing.element)) {
+        stop();
+    }
+    galleryText.style.display = solutions.length > 0 ? 'none' : 'block';
+    gallery.replaceChildren(...solutions.map(solution =>
+        createTile(solution, "Branch", ({ solution }) => branch(solution.id)).element
+    ));
+}
+
+/** @param {number} seed */
+async function branch(seed) {
+    render(await generate(select.value, [], seed));
 }
 
 function stop() {
@@ -151,7 +196,9 @@ function updateSelection() {
     resetButton.disabled = gid == null;
     select.disabled = gid != null;
     evolveButton.disabled = gid != null && selected.size == 0;
+    evolveButton.textContent = gid == null ? "Start from scratch" : "Evolve";
     selectedCount.textContent = `${selected.size}/${MAX_PARENTS} selected`;
+    galleryView.hidden = gid != null;
 }
 
 /**
@@ -172,7 +219,7 @@ function draw({ solution, canvas }, playhead) {
             ctx.fillStyle = "#000000";
             ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
             if (velocity > 0) {
-                ctx.globalAlpha = velocity;
+                ctx.globalAlpha = 0.2 + velocity * 0.8; // Map velocity (0, 1] to (0.3, 1] so quiet hits stay visible
                 ctx.fillStyle = COLORS[y];
                 ctx.fillRect(rect[0], rect[1], rect[2], rect[3]);
             }
@@ -187,6 +234,33 @@ function draw({ solution, canvas }, playhead) {
     }
 }
 
+/**
+ * @param {Solution} solution
+ * @param {string} actionLabel
+ * @param {(tile: Tile, button: HTMLButtonElement) => void} onAction
+ * @returns {Tile}
+ */
+function createTile(solution, actionLabel, onAction) {
+    const element = /** @type {HTMLElement} */ (solutionTemplate.content.firstElementChild.cloneNode(true)); // Solution div
+    const tile = { solution, element, canvas: element.querySelector("canvas") };
+    element.dataset.id = solution.id.toString();
+    element.onclick = () => {
+        if (playing == tile) {
+            stop();
+        } else {
+            play(tile);
+        }
+    };
+    const button = element.querySelector("button");
+    button.textContent = actionLabel;
+    button.onclick = event => {
+        event.stopPropagation(); // Don't play/pause the tile
+        onAction(tile, button);
+    };
+    draw(tile, false);
+    return tile;
+}
+
 // Setup and drawing of initial as well as subsequent solutions
 /** @param {Solution[]} solutions */
 function render(solutions) {
@@ -194,22 +268,12 @@ function render(solutions) {
     selected.clear();
     updateSelection();
     grid.replaceChildren(...solutions.map(solution => {
-        const element = /** @type {HTMLElement} */ (solutionTemplate.content.firstElementChild.cloneNode(true)); // Solution div
-        const tile = { solution, element, canvas: element.querySelector("canvas") };
-        element.dataset.id = solution.id.toString();
-        element.onclick = () => {
-            if (playing == tile) {
-                stop();
-            } else {
-                play(tile);
-            }
-        };
-        element.oncontextmenu = event => {
+        const tile = createTile(solution, "Save", save);
+        tile.element.oncontextmenu = event => {
             event.preventDefault();
             toggleSelected(tile);
         };
-        draw(tile, false);
-        return element;
+        return tile.element;
     }));
 }
 
@@ -219,6 +283,7 @@ function reset() {
     gid = null;
     grid.replaceChildren();
     updateSelection();
+    showGallery();
 }
 
 async function evolve() {
@@ -227,7 +292,9 @@ async function evolve() {
 
 resetButton.onclick = reset;
 evolveButton.onclick = evolve;
+select.onchange = showGallery;
 updateSelection();
+showGallery();
 
 (function animate() {
     if (playing) {

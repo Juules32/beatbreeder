@@ -2,7 +2,7 @@ import copy
 import random
 from typing import override
 
-from ..evolution_types import Groove, Subdivision
+from ..evolution_types import Algorithm, Groove, Subdivision
 from ..util import get_random_velocity
 from .genetic_algorithm import GA
 
@@ -38,6 +38,8 @@ CHANCE_TO_CHANGE_VELOCITIES = 0.2
 
 
 class TreeGA(GA):
+    algorithm = Algorithm.TREE
+
     def __init__(self):
         self.population: list[Tree] = [Tree() for _ in range(POPULATION_SIZE)]
 

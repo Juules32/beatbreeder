@@ -1,7 +1,7 @@
 import random
 from typing import override
 
-from ..evolution_types import FlatGroove, Groove
+from ..evolution_types import Algorithm, FlatGroove, Groove
 from ..util import get_random_velocity, straight_floats_to_nested_groove
 from .genetic_algorithm import GA
 
@@ -20,8 +20,9 @@ CROSSOVER_BALANCE = 0.5
 CROSSOVER_TYPE = "TRACK"  # Either "TRACK" or "CELL"
 ### No more settings
 
-
 class BasicGA(GA):
+    algorithm = Algorithm.BASIC
+
     def __init__(self):
         self.population: list[FlatGroove] = []
         for _ in range(POPULATION_SIZE):
@@ -67,11 +68,6 @@ class BasicGA(GA):
         return formatted_output
 
 
-
-
-
-
-
 ### STATIC METHODS ###
 def mutate(individual: FlatGroove, mutation_rate: float) -> FlatGroove:
     new_individual: FlatGroove = []
@@ -95,7 +91,7 @@ def crossover(individual1: FlatGroove, individual2: FlatGroove, crossover_type: 
         case "CELL":
             return crossover_using_cells(individual1, individual2, crossover_balance)
         case _:
-            raise Exception(crossover_type + " is not a valid CROSSOVER_TYPE")
+            raise Exception(crossover_type + " is not a valid CROSSOVER_TYPE")  # noqa: TRY002
 
 
 def crossover_using_tracks(i1: FlatGroove, i2: FlatGroove, crossover_balance: float) -> FlatGroove:
@@ -107,7 +103,6 @@ def crossover_using_tracks(i1: FlatGroove, i2: FlatGroove, crossover_balance: fl
             new_individual.append(i2[i])
 
     return new_individual
-
 
 
 def crossover_using_cells(i1: FlatGroove, i2: FlatGroove, crossover_balance: float) -> FlatGroove:

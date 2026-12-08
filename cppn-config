@@ -7,16 +7,16 @@ no_fitness_termination = False
 
 [DefaultGenome]
 # Network structure
-num_inputs              = 2
-num_outputs             = 1
+num_inputs              = 1
+num_outputs             = 5
 num_hidden              = 0
 feed_forward            = True
 initial_connection      = full_direct
 
 # Activation function
-activation_default      = sin
-activation_mutate_rate  = 0.0
-activation_options      = tanh sin gauss abs identity
+activation_default      = square
+activation_mutate_rate  = 0.05
+activation_options      = tanh sin abs identity square triangle
 
 # Aggregation function
 aggregation_default     = sum
@@ -27,10 +27,10 @@ aggregation_options     = sum
 bias_init_mean          = 0.0
 bias_init_stdev         = 1.0
 bias_init_type          = gaussian
-bias_max_value          = 30.0
-bias_min_value          = -30.0
-bias_mutate_power       = 0.5
-bias_mutate_rate        = 0.7
+bias_max_value          = 5.0
+bias_min_value          = -5.0
+bias_mutate_power       = 0.2
+bias_mutate_rate        = 0.05
 bias_replace_rate       = 0.1
 
 # Genome compatibility options
@@ -38,8 +38,8 @@ compatibility_disjoint_coefficient = 1.0
 compatibility_weight_coefficient   = 0.5
 
 # Connection add/remove rates
-conn_add_prob           = 0.5
-conn_delete_prob        = 0.5
+conn_add_prob           = 0.1
+conn_delete_prob        = 0.07
 
 # Connection enable options
 enabled_default         = True
@@ -48,8 +48,8 @@ enabled_rate_to_true_add  = 0.0
 enabled_rate_to_false_add = 0.0
 
 # Node add/remove rates
-node_add_prob           = 0.2
-node_delete_prob        = 0.2
+node_add_prob           = 0.1
+node_delete_prob        = 0.07
 
 # Node response options
 response_init_mean      = 1.0
@@ -63,27 +63,27 @@ response_replace_rate   = 0.0
 
 # Connection weight options
 weight_init_mean        = 0.0
-weight_init_stdev       = 1.0
+weight_init_stdev       = 0.5
 weight_init_type        = gaussian
-weight_max_value        = 30
-weight_min_value        = -30
-weight_mutate_power     = 0.5
-weight_mutate_rate      = 0.8
-weight_replace_rate     = 0.1
+weight_max_value        = 5
+weight_min_value        = -5
+weight_mutate_power     = 0.2
+weight_mutate_rate      = 0.15
+weight_replace_rate     = 0.05
 
 # Structural mutation
 single_structural_mutation = false
 structural_mutation_surer  = default
 
 [DefaultSpeciesSet]
-compatibility_threshold = 3.0
+compatibility_threshold = 2.0
 
 [DefaultStagnation]
 species_fitness_func = max
-max_stagnation       = 20
+max_stagnation       = 0
 species_elitism      = 2
 
 [DefaultReproduction]
-elitism            = 2
+elitism            = 1
 survival_threshold = 0.2
-min_species_size   = 2
+min_species_size   = 1

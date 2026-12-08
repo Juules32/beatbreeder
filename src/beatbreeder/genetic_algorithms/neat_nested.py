@@ -4,7 +4,7 @@ from typing import override
 import neat
 from neat.nn.feed_forward import FeedForwardNetwork
 
-from ..evolution_types import TRACKS, Groove, Subdivision
+from ..evolution_types import TRACKS, Algorithm, Groove, Subdivision
 from .neat_ga import NEAT
 
 MAX_DEPTH: int = 1
@@ -12,6 +12,8 @@ INITIAL_RANGE: float = 16.0
 SPLITS: list[int] = [2, 3, 5, 7, 11]
 
 class NEATNested(NEAT):
+    algorithm = Algorithm.NEATNESTED
+
     @override
     def __init__(self, config_path: str = 'nested-cppn-config'):
         NEAT.__init__(self, config_path)

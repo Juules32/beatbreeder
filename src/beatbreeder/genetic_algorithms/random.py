@@ -1,7 +1,7 @@
 import random
 from typing import override
 
-from ..evolution_types import POPULATION_SIZE, TRACKS, Groove, Subdivision
+from ..evolution_types import POPULATION_SIZE, TRACKS, Algorithm, Groove, Subdivision
 from ..util import get_random_velocity
 from .genetic_algorithm import GA
 
@@ -13,6 +13,8 @@ NEST_CHANCE = 0.1
 MAX_DEPTH = 2
 
 class RandomGA(GA):
+    algorithm = Algorithm.RANDOM
+
     def __init__(self):
         self.generation: list[Groove] = self.random_grooves()
 
