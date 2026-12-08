@@ -1,18 +1,19 @@
 from typing import override
 
 import neat
+import numpy as np
 from neat.config import Config
 from neat.genome import DefaultGenome
 from neat.population import Population
 from neat.species import DefaultSpeciesSet
 
+from beatbreeder.genetic_algorithms.visualize import visualize
+
 from ..evolution_types import (
     POPULATION_SIZE,
     STEPS,
-    TRACKS,
     Algorithm,
     Groove,
-    Subdivision,
 )
 from .genetic_algorithm import GA
 
@@ -28,6 +29,8 @@ class NEAT(GA):
             neat.DefaultStagnation,
             config_path
         )
+        self.config.genome_config.add_activation("square", square)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
+        self.config.genome_config.add_activation("triangle", triangle) # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
         self.population: Population = neat.Population(self.config)
 
     # Pickle only what neat's Checkpointer saves: neat.Population holds an itertools.count, which can't be pickled from Python 3.14
@@ -73,13 +76,28 @@ class NEAT(GA):
         for id, genome in self.population.population.items():
             network = neat.nn.FeedForwardNetwork.create(genome=genome, config=self.config)
 
-            groove: Groove = []
-            for instrument in range(TRACKS):
-                track: Subdivision = []
-                for step in range(STEPS):
-                    value: float = network.activate((instrument, step))[0]
-                    velocity: list[float] = [value] if value > 0.0 else [0.0]
-                    track.append(velocity)
-                groove.append(track)
+            groove: Groove = [[] for _ in range(5)]
+            for step in range(STEPS):
+                normalized_step = 1/16 * step
+                hits: list[float] = network.activate([normalized_step])
+                for i in range(5):
+                    groove[i].append([max(0.0, hits[i])])  # pyright: ignore[reportArgumentType]
             population.append((id, groove))
+
+        # Create visualization to file
+        # node_names = {
+        #     -1: "Time",
+        #     0: "Hi-hat",
+        #     1: "Snare",
+        #     2: "Tom high",
+        #     3: "Tom low",
+        #     4: "Kick"
+        # }
+        # visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
         return population
+
+def square(x: float) -> float:
+    return 1.0 if np.sin(x) >= 0 else -1.0
+
+def triangle(x: float) -> float:
+    return (2.0 / np.pi) * np.arcsin(np.sin(x))  # pyright: ignore[reportAny]
