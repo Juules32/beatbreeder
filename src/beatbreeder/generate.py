@@ -1,3 +1,5 @@
+from src.beatbreeder.genetic_algorithms.mix import MixGA
+
 from .evolution_types import Algorithm
 from .genetic_algorithms.basic import BasicGA
 from .genetic_algorithms.genetic_algorithm import GA
@@ -19,3 +21,5 @@ def create_ga(algorithm: Algorithm) -> GA:
             return NEAT()
         case Algorithm.NEATNESTED:
             return NEATNested()
+        case Algorithm.MIX:
+            return MixGA()

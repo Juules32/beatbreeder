@@ -15,3 +15,4 @@ class Algorithm(StrEnum):
     TREE = "tree"
     NEAT = "neat"
     NEATNESTED = "neat nested"
+    MIX = "mix"
