@@ -1,3 +1,7 @@
+from neat.config import Config
+from neat.genome import DefaultGenome
+from neat.nn.feed_forward import FeedForwardNetwork
+import neat
 from typing_extensions import override
 
 from ..evolution_types import Groove, Subdivision
@@ -10,48 +14,55 @@ class MixGA(GA):
     def __init__(self) -> None:
         self.neat: NEAT = NEAT()
         self.tree: TreeGA = TreeGA()
+        self.id_map: dict[int, int] = {}
 
     @override
     def evolve(self, parents: list[int]) -> None:
         self.neat.evolve(parents)
-        self.tree.evolve(parents)
+        self.tree.evolve([self.id_map[p] for p in parents])
 
     @override
     def grooves(self) -> list[tuple[int, Groove]]:
-        rhythm_data: list[tuple[int, Groove]] = self.tree.grooves()
-        for rhythm_datum in rhythm_data:
-            rhythm: Groove = rhythm_datum[1]
+        self.id_map = {}
+        tree_population: list[tuple[int, Groove]] = self.tree.grooves()
+        neat_population: list[tuple[int, DefaultGenome]] = list(self.neat.population.population.items())
 
-            timepoints: list[list[float]] = calculate_time_points(rhythm)
+        grooves: list[tuple[int, Groove]] = []
+        for i in range(len(neat_population)):
+            id: int = neat_population[i][0]
+            genome: DefaultGenome = neat_population[i][1]
+            tree: Groove = tree_population[i][1]
 
-            print(timepoints[0])
+            groove = apply_neat(tree, genome, self.neat.config)
+            grooves.append((id, groove))
+
+            self.id_map[id] = i
+
+        return grooves
+
+def apply_neat(groove: Groove, genome: DefaultGenome, config: Config) -> Groove:
+    network = neat.nn.FeedForwardNetwork.create(genome=genome, config=config)
+    neat_groove: Groove = []
+    for i in range(len(groove)):
+        neat_groove.append(aux(groove[i], network, i))
+
+    return neat_groove
 
 
-def calculate_time_points(groove: Groove) -> list[list[float]]:
-    time_points: list[list[float]] = []
-    for track in groove:
-        time_points.append(aux(track))
-
-    return time_points
-
-
-def aux(subtrack: Subdivision, start=0.0, end=16.0) -> list[float]:
-    if len(subtrack) < 2:
-        return [start]
-
-    subtimes: list[float] = []
+def aux(subtrack: Subdivision, network: FeedForwardNetwork, track: int, start=0.0, end=1.0) -> Subdivision:
+    subdivision: Subdivision = []
     if isinstance(subtrack[0], float):
         for i in range(len(subtrack)):
-            subtimes.append(calculate_point(i, len(subtrack), start, end))
+            time: float = calculate_point(i, len(subtrack), start, end)
+            subdivision.append(network.activate((track, time)))
     elif isinstance(subtrack[0], list):
         for i in range(len(subtrack)):
             substart: float = calculate_point(i, len(subtrack), start, end)
             subend: float = calculate_point(i + 1, len(subtrack), start, end)
-            branch: list[float] = aux(subtrack[i], substart, subend)
-            for time in branch:
-                subtimes.append(time)
+            branch: Subdivision = aux(subtrack[i], network, track, substart, subend)  # pyright: ignore[reportArgumentType]
+            subdivision.append(branch)
 
-    return subtimes
+    return subdivision
 
 def calculate_point(pos: int, count: int, start: float, end: float) -> float:
     return start + pos * (end - start) / count
