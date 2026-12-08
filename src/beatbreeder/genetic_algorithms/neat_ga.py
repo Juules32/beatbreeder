@@ -1,5 +1,6 @@
 from typing import override
 
+from beatbreeder.genetic_algorithms.visualize import visualize
 import neat
 import numpy as np
 from neat.config import Config
@@ -61,10 +62,21 @@ class NEAT(GA):
                 for i in range(5):
                     groove[i].append([max(0.0, hits[i])])  # pyright: ignore[reportArgumentType]
             population.append((id, groove))
+
+
+        node_names = {
+            -1: "Time",
+            0: "Kick",
+            1: "Snare",
+            2: "HiHat",
+            3: "OpenHat",
+            4: "Percussion"
+        }
+        visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
         return population
 
-def square(x):
+def square(x: float) -> float:
     return 1.0 if np.sin(x) >= 0 else -1.0
 
-def triangle(x):
-    return (2.0 / np.pi) * np.arcsin(np.sin(x))
+def triangle(x: float) -> float:
+    return (2.0 / np.pi) * np.arcsin(np.sin(x))  # pyright: ignore[reportAny]

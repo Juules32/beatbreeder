@@ -16,7 +16,7 @@ initial_connection      = full_direct
 # Activation function
 activation_default      = square
 activation_mutate_rate  = 0.05
-activation_options      = tanh sin abs identity square triangle sawtooth
+activation_options      = tanh sin abs identity square triangle
 
 # Aggregation function
 aggregation_default     = sum
