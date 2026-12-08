@@ -4,13 +4,14 @@ from neat.nn.feed_forward import FeedForwardNetwork
 import neat
 from typing_extensions import override
 
-from ..evolution_types import Groove, Subdivision
+from ..evolution_types import Algorithm, Groove, Subdivision
 from .genetic_algorithm import GA
 from .neat_ga import NEAT
 from .tree_ga import TreeGA
 
 
 class MixGA(GA):
+    algorithm = Algorithm.MIX
     def __init__(self) -> None:
         self.neat: NEAT = NEAT()
         self.tree: TreeGA = TreeGA()
@@ -54,7 +55,7 @@ def aux(subtrack: Subdivision, network: FeedForwardNetwork, track: int, start=0.
     if isinstance(subtrack[0], float):
         for i in range(len(subtrack)):
             time: float = calculate_point(i, len(subtrack), start, end)
-            subdivision.append(network.activate((track, time)))
+            subdivision.append([network.activate([time])[track]])
     elif isinstance(subtrack[0], list):
         for i in range(len(subtrack)):
             substart: float = calculate_point(i, len(subtrack), start, end)
