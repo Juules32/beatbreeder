@@ -1,9 +1,13 @@
+import pickle
+from typing import cast
+
 from flask import Flask, render_template, request
 from pydantic import ValidationError
 
 from . import db
 from .evolution_types import Algorithm
 from .generate import create_ga
+from .genetic_algorithms.genetic_algorithm import GA
 from .models import (
     GenerateRequest,
     GenerateResponse,
@@ -27,14 +31,15 @@ def generate():
         return {"error": str(e)}, 400
 
     if request_json.gid is None:
-        algorithm = request_json.algorithm
-        seed = None
         if request_json.seed is not None:
             saved = db.get(request_json.seed)
             if saved is None:
                 return {"error": f"Unknown solution id: {request_json.seed}"}, 404
-            algorithm, seed = saved
-        ga = create_ga(algorithm, seed)
+            population, selected = saved
+            ga = cast(GA, pickle.loads(population))
+            ga.evolve([selected])
+        else:
+            ga = create_ga(request_json.algorithm)
         gid = store.add(ga)
     else:
         gid = request_json.gid
@@ -59,7 +64,7 @@ def save_solution():
     if groove is None:
         return {"error": f"Unknown solution id in generation: {request_json.id}"}, 404
 
-    id = db.save(ga.algorithm, ga.genome(request_json.id), groove)
+    id = db.save(ga.algorithm, pickle.dumps(ga), request_json.id, groove)
     return SaveResponse(id=id).model_dump()
 
 @app.get("/solutions")

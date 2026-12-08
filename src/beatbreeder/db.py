@@ -14,16 +14,17 @@ with _lock, _connection:
         CREATE TABLE IF NOT EXISTS solutions (
             id        INTEGER PRIMARY KEY,
             algorithm TEXT NOT NULL,
-            genome    BLOB NOT NULL, -- pickled, only ever written by the server
+            population BLOB NOT NULL,
+            selected  INTEGER NOT NULL,
             groove    TEXT NOT NULL
         )
     """)
 
-def save(algorithm: Algorithm, genome: bytes, groove: Groove) -> int:
+def save(algorithm: Algorithm, population: bytes, selected: int, groove: Groove) -> int:
     with _lock, _connection:
         cursor = _connection.execute(
-            "INSERT INTO solutions (algorithm, genome, groove) VALUES (?, ?, ?)",
-            (algorithm.value, genome, json.dumps(groove)),
+            "INSERT INTO solutions (algorithm, population, selected, groove) VALUES (?, ?, ?, ?)",
+            (algorithm.value, population, selected, json.dumps(groove)),
         )
         assert cursor.lastrowid is not None
         return cursor.lastrowid
@@ -36,12 +37,10 @@ def list_solutions(algorithm: Algorithm) -> list[tuple[int, Groove]]:
         ).fetchall()
     return [(id, json.loads(groove)) for id, groove in rows]
 
-def get(id: int) -> tuple[Algorithm, bytes] | None:
+def get(id: int) -> tuple[bytes, int] | None:
     with _lock:
-        row: tuple[str, bytes] | None = _connection.execute(
-            "SELECT algorithm, genome FROM solutions WHERE id = ?",
+        row: tuple[bytes, int] | None = _connection.execute(
+            "SELECT population, selected FROM solutions WHERE id = ?",
             (id,),
         ).fetchone()
-    if row is None:
-        return None
-    return Algorithm(row[0]), row[1]
+    return row

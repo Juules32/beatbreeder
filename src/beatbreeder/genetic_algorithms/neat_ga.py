@@ -1,13 +1,10 @@
-import copy
-import pickle
-from itertools import count
-from typing import Any, override
+from typing import override
 
 import neat
 from neat.config import Config
 from neat.genome import DefaultGenome
-from neat.innovation import InnovationTracker
 from neat.population import Population
+from neat.species import DefaultSpeciesSet
 
 from ..evolution_types import (
     POPULATION_SIZE,
@@ -23,7 +20,7 @@ from .genetic_algorithm import GA
 class NEAT(GA):
     algorithm = Algorithm.NEAT
 
-    def __init__(self, seed: bytes | None = None, config_path: str = 'cppn-config'):
+    def __init__(self, config_path: str = 'cppn-config'):
         self.config: Config = neat.Config(
             neat.DefaultGenome,
             neat.DefaultReproduction,
@@ -32,34 +29,17 @@ class NEAT(GA):
             config_path
         )
         self.population: Population = neat.Population(self.config)
-        if seed is not None:
-            self.seed_population(seed)
 
-    def seed_population(self, seed: bytes) -> None:
-        genome_config: Any = self.config.genome_config
-        reproduction: Any = self.population.reproduction
-        individual: Any = pickle.loads(seed)
-        individual.key = next(reproduction.genome_indexer) # The saved key could collide with keys made by this population!
-
-        # Make new node ids and innovation numbers continue after the seed's, so mutations can't collide with them
-        genome_config.node_indexer = count(max(individual.nodes) + 1)
-        reproduction.innovation_tracker = InnovationTracker(max((c.innovation for c in individual.connections.values()), default=0))
-        genome_config.innovation_tracker = reproduction.innovation_tracker
-
-        population: dict[int, DefaultGenome] = {individual.key: individual}
-        for _ in range(POPULATION_SIZE - 1):
-            child: Any = copy.deepcopy(individual)
-            child.key = next(reproduction.genome_indexer)
-            child.mutate(genome_config)
-            population[child.key] = child
-
-        self.population.population = population
-        self.population.species = neat.DefaultSpeciesSet(self.config.species_set_config, self.population.reporters)
-        self.population.species.speciate(self.config, population, self.population.generation)
-
+    # Pickle only what neat's Checkpointer saves: neat.Population holds an itertools.count, which can't be pickled from Python 3.14
     @override
-    def genome(self, id: int) -> bytes:
-        return pickle.dumps(self.population.population[id])
+    def __getstate__(self) -> tuple[Config, dict[int, DefaultGenome], DefaultSpeciesSet, int]:
+        return self.config, self.population.population, self.population.species, self.population.generation
+
+    def __setstate__(self, state: tuple[Config, dict[int, DefaultGenome], DefaultSpeciesSet, int]) -> None:
+        config, genomes, species, generation = state
+        self.config = config
+        self.population = neat.Population(config, (genomes, species, generation))
+        self.population.reproduction.innovation_tracker = config.genome_config.innovation_tracker
 
     @override
     def evolve(self, parents: list[int]) -> None:

@@ -1,4 +1,3 @@
-import pickle
 import random
 from typing import override
 
@@ -16,10 +15,8 @@ MAX_DEPTH = 2
 class RandomGA(GA):
     algorithm = Algorithm.RANDOM
 
-    def __init__(self, seed: bytes | None = None):
+    def __init__(self):
         self.generation: list[Groove] = self.random_grooves()
-        if seed is not None:
-            self.generation[0] = pickle.loads(seed)
 
     @staticmethod
     def random_subdivision(depth: int) -> Subdivision:
@@ -39,7 +36,3 @@ class RandomGA(GA):
     @override
     def grooves(self) -> list[tuple[int, Groove]]:
         return list(enumerate(self.generation))
-
-    @override
-    def genome(self, id: int) -> bytes:
-        return pickle.dumps(self.generation[id])

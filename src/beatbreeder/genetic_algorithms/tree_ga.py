@@ -1,5 +1,4 @@
 import copy
-import pickle
 import random
 from typing import override
 
@@ -41,17 +40,8 @@ CHANCE_TO_CHANGE_VELOCITIES = 0.2
 class TreeGA(GA):
     algorithm = Algorithm.TREE
 
-    def __init__(self, seed: bytes | None = None):
-        if seed is not None:
-            tree: Tree = pickle.loads(seed)
-            self.population: list[Tree] = [tree]
-            for _ in range(POPULATION_SIZE - 1):
-                individual: Tree = copy.deepcopy(tree)
-                individual.mutate()
-                self.population.append(individual)
-            return
-
-        self.population = [Tree() for _ in range(POPULATION_SIZE)]
+    def __init__(self):
+        self.population: list[Tree] = [Tree() for _ in range(POPULATION_SIZE)]
 
         for individual in self.population:
             for _ in range(INITIAL_MUTATIONS):
@@ -92,10 +82,6 @@ class TreeGA(GA):
             formatted_output.append((i, individual))
 
         return formatted_output
-
-    @override
-    def genome(self, id: int) -> bytes:
-        return pickle.dumps(self.population[id])
 
 
 class Tree:

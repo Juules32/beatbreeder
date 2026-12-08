@@ -15,8 +15,8 @@ class NEATNested(NEAT):
     algorithm = Algorithm.NEATNESTED
 
     @override
-    def __init__(self, seed: bytes | None = None, config_path: str = 'nested-cppn-config'):
-        NEAT.__init__(self, seed, config_path)
+    def __init__(self, config_path: str = 'nested-cppn-config'):
+        NEAT.__init__(self, config_path)
 
     @override
     def grooves(self) -> list[tuple[int, Groove]]:

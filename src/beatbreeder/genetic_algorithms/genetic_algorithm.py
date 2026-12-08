@@ -8,7 +8,7 @@ class GA(ABC):
     algorithm: Algorithm
 
     @abstractmethod
-    def __init__(self, seed: bytes | None = None) -> None:
+    def __init__(self) -> None:
         ...
 
     @abstractmethod
@@ -17,9 +17,4 @@ class GA(ABC):
 
     @abstractmethod
     def grooves(self) -> list[tuple[int, Groove]]:
-        ...
-
-    # Pickled genome of the individual with the given id (same id as in grooves())
-    @abstractmethod
-    def genome(self, id: int) -> bytes:
         ...

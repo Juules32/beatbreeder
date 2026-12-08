@@ -7,15 +7,15 @@ from .genetic_algorithms.random import RandomGA
 from .genetic_algorithms.tree_ga import TreeGA
 
 
-def create_ga(algorithm: Algorithm, seed: bytes | None = None) -> GA:
+def create_ga(algorithm: Algorithm) -> GA:
     match algorithm:
         case Algorithm.RANDOM:
-            return RandomGA(seed)
+            return RandomGA()
         case Algorithm.BASIC:
-            return BasicGA(seed)
+            return BasicGA()
         case Algorithm.TREE:
-            return TreeGA(seed)
+            return TreeGA()
         case Algorithm.NEAT:
-            return NEAT(seed)
+            return NEAT()
         case Algorithm.NEATNESTED:
-            return NEATNested(seed)
+            return NEATNested()

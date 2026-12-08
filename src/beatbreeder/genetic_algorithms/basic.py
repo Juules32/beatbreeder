@@ -1,4 +1,3 @@
-import pickle
 import random
 from typing import override
 
@@ -24,13 +23,8 @@ CROSSOVER_TYPE = "TRACK"  # Either "TRACK" or "CELL"
 class BasicGA(GA):
     algorithm = Algorithm.BASIC
 
-    def __init__(self, seed: bytes | None = None):
-        if seed is not None:
-            individual: FlatGroove = pickle.loads(seed)
-            self.population: list[FlatGroove] = [individual] + [mutate(individual, MUTATION_RATE) for _ in range(POPULATION_SIZE - 1)]
-            return
-
-        self.population = []
+    def __init__(self):
+        self.population: list[FlatGroove] = []
         for _ in range(POPULATION_SIZE):
             individual: FlatGroove = []
             for _ in range(TRACK_COUNT):
@@ -73,15 +67,6 @@ class BasicGA(GA):
 
         return formatted_output
 
-    @override
-    def genome(self, id: int) -> bytes:
-        return pickle.dumps(self.population[id])
-
-
-
-
-
-
 
 ### STATIC METHODS ###
 def mutate(individual: FlatGroove, mutation_rate: float) -> FlatGroove:
@@ -118,7 +103,6 @@ def crossover_using_tracks(i1: FlatGroove, i2: FlatGroove, crossover_balance: fl
             new_individual.append(i2[i])
 
     return new_individual
-
 
 
 def crossover_using_cells(i1: FlatGroove, i2: FlatGroove, crossover_balance: float) -> FlatGroove:
