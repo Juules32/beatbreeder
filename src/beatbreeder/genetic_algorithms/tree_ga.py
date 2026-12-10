@@ -11,7 +11,8 @@ POPULATION_SIZE = 15
 TRACK_COUNT = 5
 
 # INIT
-INITIAL_MUTATIONS = 5
+BASE = 1  # > 0
+INITIAL_MUTATIONS = 10
 ACTIVE_CHANCE = 0.6
 
 # EVOLUTION SETTINGS
@@ -19,9 +20,10 @@ CHANCE_TO_ONLY_MUTATE = 0.3
 CHANCE_TO_ONLY_CROSSOVER = 0.3
 # Otherwise mutate and crossover
 
-# MUTATION SETTINGS (sum of first two should be < 1.0)
-CHANCE_TO_MUTATE_CHILDREN = 0.1
-CHANCE_TO_ADD_LEAF = 0.2
+# MUTATION SETTINGS (sum of first three should be < 1.0)
+CHANCE_TO_MUTATE_CHILD = 0.3
+CHANCE_TO_REMOVE_CHILD = 0.1
+CHANCE_TO_ADD_CHILD = 0.1
 
 # CROSSOVER SETTINGS
 CROSSOVER_METHOD_WEIGHT = 0.5
@@ -29,8 +31,8 @@ CHANCE_TO_REPLACE_WITH_GENE = 0.2
 TRACK_BIAS = 0.8
 
 # LEAF (sum of first three should be < 1.0)
-CHANCE_TO_ADD_STEP = 0.2
-CHANCE_TO_REMOVE_STEP = 0.2
+CHANCE_TO_ADD_STEP = 0.1
+CHANCE_TO_REMOVE_STEP = 0.1
 CHANCE_TO_CHANGE_VELOCITIES = 0.2
 
 ### NO MORE SETTINGS
@@ -88,6 +90,10 @@ class Tree:
     def __init__(self) -> None:
         self.roots: list[TreeNode] = [TreeNode() for _ in range(TRACK_COUNT)]
 
+        for root in self.roots:
+            for _ in range(BASE - 1):
+                root.add_child()
+
     def mutate(self) -> None:
         for root in self.roots:
             root.mutate()
@@ -123,8 +129,8 @@ class Tree:
 # add new leaf
 class TreeNode:
     def __init__(self):
-        step = LeafNode()
-        self.children: list[TreeNode] = [step]
+        self.children: list[TreeNode] = [LeafNode()]
+
 
     def flatten(self) -> Subdivision:
         flatlist: Subdivision = []
@@ -147,18 +153,25 @@ class TreeNode:
     def mutate(self) -> None:
         rand: float = random.random()
 
-        if rand < CHANCE_TO_MUTATE_CHILDREN:
-            self.mutate_children()
-        elif rand < CHANCE_TO_MUTATE_CHILDREN + CHANCE_TO_ADD_LEAF:
-            self.add_leaf()
+        if rand < CHANCE_TO_MUTATE_CHILD:
+            self.mutate_child()
+        elif rand < CHANCE_TO_MUTATE_CHILD + CHANCE_TO_REMOVE_CHILD:
+            self.remove_child()
+        elif rand < CHANCE_TO_MUTATE_CHILD + CHANCE_TO_REMOVE_CHILD + CHANCE_TO_ADD_CHILD:
+            self.add_child()
 
-    def mutate_children(self) -> None:
-        for c in self.children:
-            c.mutate()
+    def mutate_child(self) -> None:
+        if len(self.children) > 1:
+            child: TreeNode = random.choice(self.children)
+            child.mutate()
 
-    def add_leaf(self) -> None:
-        step = LeafNode()
-        self.children.append(step)
+    def remove_child(self) -> None:
+        if len(self.children) > 1:
+            child: TreeNode = random.choice(self.children)
+            self.children.remove(child)
+
+    def add_child(self) -> None:
+        self.children.append(TreeNode())
 
 
 ### MUTATIONS
