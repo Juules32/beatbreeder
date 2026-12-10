@@ -14,9 +14,9 @@ feed_forward            = True
 initial_connection      = full_direct
 
 # Activation function
-activation_default      = square
-activation_mutate_rate  = 0.05
-activation_options      = tanh sin abs identity square triangle
+activation_default      = peaks
+activation_mutate_rate  = 0.1
+activation_options      = peaks tanh sin abs identity square triangle
 
 # Aggregation function
 aggregation_default     = sum
@@ -30,7 +30,7 @@ bias_init_type          = gaussian
 bias_max_value          = 5.0
 bias_min_value          = -5.0
 bias_mutate_power       = 0.2
-bias_mutate_rate        = 0.05
+bias_mutate_rate        = 0.1
 bias_replace_rate       = 0.1
 
 # Genome compatibility options
@@ -38,8 +38,8 @@ compatibility_disjoint_coefficient = 1.0
 compatibility_weight_coefficient   = 0.5
 
 # Connection add/remove rates
-conn_add_prob           = 0.1
-conn_delete_prob        = 0.07
+conn_add_prob           = 0.3
+conn_delete_prob        = 0.3
 
 # Connection enable options
 enabled_default         = True
@@ -48,8 +48,8 @@ enabled_rate_to_true_add  = 0.0
 enabled_rate_to_false_add = 0.0
 
 # Node add/remove rates
-node_add_prob           = 0.1
-node_delete_prob        = 0.07
+node_add_prob           = 0.3
+node_delete_prob        = 0.3
 
 # Node response options
 response_init_mean      = 1.0
@@ -63,12 +63,12 @@ response_replace_rate   = 0.0
 
 # Connection weight options
 weight_init_mean        = 0.0
-weight_init_stdev       = 0.5
+weight_init_stdev       = 15.0
 weight_init_type        = gaussian
-weight_max_value        = 5
-weight_min_value        = -5
-weight_mutate_power     = 0.2
-weight_mutate_rate      = 0.15
+weight_max_value        = 15
+weight_min_value        = -15
+weight_mutate_power     = 0.02
+weight_mutate_rate      = 0.2
 weight_replace_rate     = 0.05
 
 # Structural mutation

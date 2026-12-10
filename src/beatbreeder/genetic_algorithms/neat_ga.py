@@ -31,6 +31,7 @@ class NEAT(GA):
         )
         self.config.genome_config.add_activation("square", square)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
         self.config.genome_config.add_activation("triangle", triangle) # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
+        self.config.genome_config.add_activation("peaks", peaks) # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
         self.population: Population = neat.Population(self.config)
 
     # Pickle only what neat's Checkpointer saves: neat.Population holds an itertools.count, which can't be pickled from Python 3.14
@@ -85,15 +86,15 @@ class NEAT(GA):
             population.append((id, groove))
 
         # Create visualization to file
-        # node_names = {
-        #     -1: "Time",
-        #     0: "Hi-hat",
-        #     1: "Snare",
-        #     2: "Tom high",
-        #     3: "Tom low",
-        #     4: "Kick"
-        # }
-        # visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
+        node_names = {
+            -1: "Time",
+            0: "Hi-hat",
+            1: "Snare",
+            2: "Tom high",
+            3: "Tom low",
+            4: "Kick"
+        }
+        visualize(self.config, list(self.population.population.items())[0][1], list(self.population.population.keys())[0], node_names=node_names)
         return population
 
 def square(x: float) -> float:
@@ -101,3 +102,6 @@ def square(x: float) -> float:
 
 def triangle(x: float) -> float:
     return (2.0 / np.pi) * np.arcsin(np.sin(x))  # pyright: ignore[reportAny]
+
+def peaks(x: float) -> float:
+    return 1.0 if np.sin(x) >= 0.9 else -1.0

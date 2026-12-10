@@ -58,8 +58,11 @@ def draw_net(config: Config, genome: DefaultGenome, view: bool=False, filename: 
     outputs = set()
     for k in config.genome_config.output_keys:# pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
         outputs.add(k)
+        node = genome.nodes[k]
         name = node_names.get(k, str(k))
-        node_attrs = {'style': 'filled', 'fillcolor': node_colors.get(k, 'lightblue')}
+        node_attrs = {'style': 'filled', 'fillcolor': node_colors.get(k, 'lightblue'),
+            'label': f'{name}\n{node.activation}\nbias: {node.bias:.3f}'
+        }
 
         dot.node(name, _attributes=node_attrs)
 
@@ -69,7 +72,9 @@ def draw_net(config: Config, genome: DefaultGenome, view: bool=False, filename: 
             continue
 
         attrs = {'style': 'filled',
-                'fillcolor': node_colors.get(n, 'white')}
+                'fillcolor': node_colors.get(n, 'white'),
+                'label': f'{genome.nodes[n].activation}\nbias: {genome.nodes[n].bias:.3f}'
+        }
         dot.node(str(n), _attributes=attrs)
 
     for cg in genome.connections.values():# pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
