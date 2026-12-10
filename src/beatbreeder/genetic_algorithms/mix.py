@@ -1,8 +1,9 @@
+from typing import override
+
+import neat
 from neat.config import Config
 from neat.genome import DefaultGenome
 from neat.nn.feed_forward import FeedForwardNetwork
-import neat
-from typing_extensions import override
 
 from ..evolution_types import Algorithm, Groove, Subdivision
 from .genetic_algorithm import GA
@@ -13,7 +14,7 @@ from .tree_ga import TreeGA
 class MixGA(GA):
     algorithm = Algorithm.MIX
     def __init__(self) -> None:
-        self.neat: NEAT = NEAT()
+        self.neat: NEAT = NEAT(config_path='mix-config')
         self.tree: TreeGA = TreeGA()
         self.id_map: dict[int, int] = {}
 

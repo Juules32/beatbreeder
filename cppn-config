@@ -29,7 +29,7 @@ bias_init_stdev         = 1.0
 bias_init_type          = gaussian
 bias_max_value          = 5.0
 bias_min_value          = -5.0
-bias_mutate_power       = 0.2
+bias_mutate_power       = 0.1
 bias_mutate_rate        = 0.1
 bias_replace_rate       = 0.1
 
@@ -38,8 +38,8 @@ compatibility_disjoint_coefficient = 1.0
 compatibility_weight_coefficient   = 0.5
 
 # Connection add/remove rates
-conn_add_prob           = 0.3
-conn_delete_prob        = 0.3
+conn_add_prob           = 0.2
+conn_delete_prob        = 0.2
 
 # Connection enable options
 enabled_default         = True
@@ -48,8 +48,8 @@ enabled_rate_to_true_add  = 0.0
 enabled_rate_to_false_add = 0.0
 
 # Node add/remove rates
-node_add_prob           = 0.3
-node_delete_prob        = 0.3
+node_add_prob           = 0.2
+node_delete_prob        = 0.2
 
 # Node response options
 response_init_mean      = 1.0
