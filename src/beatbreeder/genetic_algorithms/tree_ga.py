@@ -128,8 +128,11 @@ class Tree:
 # remove child
 # add new leaf
 class TreeNode:
-    def __init__(self):
-        self.children: list[TreeNode] = [LeafNode()]
+    def __init__(self, leaf=None):
+        if leaf:
+            self.children: list[TreeNode] = [leaf]
+        else:
+            self.children: list[TreeNode] = [LeafNode()]
 
 
     def flatten(self) -> Subdivision:
@@ -171,6 +174,8 @@ class TreeNode:
             self.children.remove(child)
 
     def add_child(self) -> None:
+        if len(self.children) == 1 and isinstance(self.children[0], LeafNode):
+            self.children[0] = TreeNode(leaf=self.children[0])
         self.children.append(TreeNode())
 
 
