@@ -27,6 +27,7 @@ CHANCE_TO_ADD_CHILD = 0.1
 
 # CROSSOVER SETTINGS
 CROSSOVER_METHOD_WEIGHT = 0.5
+CHANCE_OF_SELECTING_INTERNAL_NODE_FOR_CROSSOVER = 0.3
 CHANCE_TO_REPLACE_WITH_GENE = 0.2
 TRACK_BIAS = 0.8
 
@@ -128,8 +129,11 @@ class Tree:
 # remove child
 # add new leaf
 class TreeNode:
-    def __init__(self):
-        self.children: list[TreeNode] = [LeafNode()]
+    def __init__(self, leaf=None):
+        if leaf:
+            self.children: list[TreeNode] = [leaf]
+        else:
+            self.children: list[TreeNode] = [LeafNode()]
 
 
     def flatten(self) -> Subdivision:
@@ -140,6 +144,8 @@ class TreeNode:
         return flatlist
 
     def get_random_node_from_tree(self) -> "TreeNode":
+        if random.random() < CHANCE_OF_SELECTING_INTERNAL_NODE_FOR_CROSSOVER:
+            return self
         return random.choice(self.children).get_random_node_from_tree()
 
     def replace_random_nodes(self, new_node: "TreeNode") -> None:
@@ -171,6 +177,8 @@ class TreeNode:
             self.children.remove(child)
 
     def add_child(self) -> None:
+        if len(self.children) == 1 and isinstance(self.children[0], LeafNode):
+            self.children[0] = TreeNode(leaf=self.children[0])
         self.children.append(TreeNode())
 
 
